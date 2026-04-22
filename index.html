@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Segurança Residencial</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    input { margin: 5px; padding: 5px; }
+    button { margin: 5px; padding: 5px 10px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <h2>Cadastro de Clientes</h2>
+
+  <input type="hidden" id="id">
+
+  <input type="text" id="nome" placeholder="Nome">
+  <input type="text" id="telefone" placeholder="Telefone">
+  <input type="email" id="email" placeholder="Email">
+  <input type="text" id="endereco" placeholder="Endereço">
+
+  <button onclick="salvar()">Salvar</button>
+  <button onclick="limpar()">Limpar</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Telefone</th>
+        <th>Email</th>
+        <th>Endereço</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabela"></tbody>
+  </table>
+
+<script>
+let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+
+function salvar() {
+  const id = document.getElementById('id').value;
+  const nome = document.getElementById('nome').value;
+  const telefone = document.getElementById('telefone').value;
+  const email = document.getElementById('email').value;
+  const endereco = document.getElementById('endereco').value;
+
+  if (!nome || !telefone || !email || !endereco) {
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  if (id) {
+    // UPDATE
+    const index = clientes.findIndex(c => c.id == id);
+    clientes[index] = { id: Number(id), nome, telefone, email, endereco };
+  } else {
+    // CREATE
+    clientes.push({
+      id: Date.now(),
+      nome,
+      telefone,
+      email,
+      endereco
+    });
+  }
+
+  localStorage.setItem('clientes', JSON.stringify(clientes));
+  limpar();
+  listar();
+}
+
+function listar() {
+  const tabela = document.getElementById('tabela');
+  tabela.innerHTML = "";
+
+  clientes.forEach(cliente => {
+    tabela.innerHTML += `
+      <tr>
+        <td>${cliente.nome}</td>
+        <td>${cliente.telefone}</td>
+        <td>${cliente.email}</td>
+        <td>${cliente.endereco}</td>
+        <td>
+          <button onclick="editar(${cliente.id})">Editar</button>
+          <button onclick="deletar(${cliente.id})">Excluir</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function editar(id) {
+  const cliente = clientes.find(c => c.id == id);
+
+  document.getElementById('id').value = cliente.id;
+  document.getElementById('nome').value = cliente.nome;
+  document.getElementById('telefone').value = cliente.telefone;
+  document.getElementById('email').value = cliente.email;
+  document.getElementById('endereco').value = cliente.endereco;
+}
+
+function deletar(id) {
+  clientes = clientes.filter(c => c.id != id);
+  localStorage.setItem('clientes', JSON.stringify(clientes));
+  listar();
+}
+
+function limpar() {
+  document.getElementById('id').value = "";
+  document.getElementById('nome').value = "";
+  document.getElementById('telefone').value = "";
+  document.getElementById('email').value = "";
+  document.getElementById('endereco').value = "";
+}
+
+listar();
+</script>
+
+</body>
+</html>
